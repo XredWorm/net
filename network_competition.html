@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Желі Жарысы 🏆</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+:root{--bg:#0a0d14;--card:#12151f;--card2:#181c2a;--border:#252a3d;--accent:#4f8ef7;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;--purple:#a78bfa;--orange:#fb923c;--text:#e8eaf6;--muted:#5a6080;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.screen{display:none;width:100%;max-width:680px;padding:14px 13px 60px}
+.screen.active{display:block}
+
+/* ── LOBBY ── */
+.lobby-hero{text-align:center;padding:30px 0 20px}
+.lobby-logo{font-size:3rem;margin-bottom:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.lobby-title{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#4f8ef7,#a78bfa,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lobby-sub{color:var(--muted);font-size:.8rem;margin-top:4px}
+
+.input-group{margin-bottom:13px}
+.input-group label{display:block;font-size:.72rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.inp{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:700;padding:11px 14px;width:100%;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--accent)}
+.inp::placeholder{color:var(--muted);font-weight:400}
+
+.big-btn{border:none;border-radius:var(--r);cursor:pointer;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:900;padding:14px;width:100%;transition:all .2s;margin-bottom:9px}
+.big-btn:active{transform:scale(.98)}
+.big-btn.primary{background:linear-gradient(135deg,#4f8ef7,#7c3aed);color:#fff}
+.big-btn.secondary{background:var(--card);border:1.5px solid var(--border);color:var(--text)}
+.big-btn.green-btn{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.big-btn.danger-btn{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+.big-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:.72rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.room-code-box{background:var(--card);border:2px dashed var(--border);border-radius:var(--r);padding:16px;text-align:center;margin-bottom:13px}
+.room-code-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'Space Mono',monospace;margin-bottom:6px}
+.room-code{font-size:2.2rem;font-weight:900;font-family:'Space Mono',monospace;color:var(--accent);letter-spacing:6px;cursor:pointer;transition:opacity .2s}
+.room-code:hover{opacity:.7}
+.copy-hint{font-size:.68rem;color:var(--muted);margin-top:4px}
+
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.setting-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.setting-card label{display:block;font-size:.65rem;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.setting-card select{background:var(--card2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:700;padding:5px 8px;width:100%;outline:none}
+
+/* ── WAITING ROOM ── */
+.waiting-hero{text-align:center;padding:20px 0 14px}
+.waiting-title{font-size:1.3rem;font-weight:900;margin-bottom:4px}
+.waiting-sub{color:var(--muted);font-size:.78rem}
+.players-list{display:flex;flex-direction:column;gap:7px;margin:14px 0}
+.player-row{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);display:flex;align-items:center;gap:12px;padding:11px 14px}
+.player-row.host-row{border-color:var(--yellow)}
+.player-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.player-name{font-weight:800;font-size:.9rem;flex:1}
+.player-badge{font-size:.65rem;font-family:'Space Mono',monospace;padding:2px 8px;border-radius:10px}
+.badge-host{background:rgba(245,158,11,.15);color:var(--yellow);border:1px solid rgba(245,158,11,.3)}
+.badge-ready{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.badge-waiting{background:rgba(90,96,128,.12);color:var(--muted);border:1px solid var(--border)}
+
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.waiting-info{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:13px;display:flex;align-items:center;gap:10px}
+.waiting-info .wi-icon{font-size:1.3rem}
+.waiting-info .wi-text{font-size:.8rem;color:var(--muted);line-height:1.4}
+.waiting-info .wi-code{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;color:var(--accent)}
+
+/* ── QUIZ ── */
+.quiz-header{background:var(--card);border-bottom:1px solid var(--border);padding:10px 13px;margin:-14px -13px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:10}
+.qh-left{display:flex;align-items:center;gap:8px}
+.qh-cnt{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted)}
+.qh-cat{font-size:.65rem;font-weight:800;padding:2px 8px;border-radius:10px;background:rgba(79,142,247,.12);color:var(--accent)}
+.qh-timer{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;background:var(--card2);border:1.5px solid var(--border);border-radius:8px;padding:4px 10px;min-width:44px;text-align:center;transition:all .3s}
+.qh-timer.warn{color:var(--yellow);border-color:var(--yellow)}
+.qh-timer.danger{color:var(--red);border-color:var(--red);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+.prog-wrap{margin-bottom:14px}
+.prog-track{background:var(--card2);border-radius:4px;height:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s}
+
+/* Scoreboard bar */
+.score-bar{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.score-bar::-webkit-scrollbar{display:none}
+.sb-item{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;flex-shrink:0;min-width:90px}
+.sb-item.me{border-color:var(--accent)}
+.sb-item.leading{border-color:var(--yellow)}
+.sb-name{font-size:.65rem;font-weight:800;color:var(--muted);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}
+.sb-score{font-size:1rem;font-weight:900;font-family:'Space Mono',monospace;color:var(--text)}
+.sb-streak{font-size:.6rem;color:var(--orange)}
+
+.qcard{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:16px 15px;margin-bottom:12px}
+.qnum{font-size:.62rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:5px}
+.qtext{font-size:.95rem;font-weight:700;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{align-items:flex-start;background:var(--card);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;display:flex;gap:10px;padding:11px 13px;transition:all .18s;width:100%;position:relative;overflow:hidden}
+.opt::after{content:'';position:absolute;inset:0;background:var(--accent);opacity:0;transition:opacity .15s}
+.opt:hover:not(:disabled)::after{opacity:.04}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.oletter{align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:5px;color:var(--muted);display:flex;flex-shrink:0;font-family:'Space Mono',monospace;font-size:.68rem;font-weight:700;height:26px;justify-content:center;width:26px;transition:all .2s;z-index:1}
+.otext{color:var(--text);font-size:.84rem;font-weight:600;line-height:1.3;padding-top:2px;z-index:1}
+.opt.correct{background:rgba(34,197,94,.1);border-color:var(--green)}
+.opt.correct .oletter{background:var(--green);border-color:var(--green);color:#000}
+.opt.wrong{background:rgba(239,68,68,.08);border-color:var(--red)}
+.opt.wrong .oletter{background:var(--red);border-color:var(--red);color:#fff}
+.opt.reveal{background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.35)}
+.opt.reveal .oletter{background:rgba(34,197,94,.2);border-color:var(--green);color:var(--green)}
+
+.answer-status{border-radius:8px;display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;margin-top:10px;opacity:0;padding:10px 13px;transition:opacity .3s}
+.answer-status.show{opacity:1}
+.answer-status.ok{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.answer-status.bad{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.answer-status.timeout{background:rgba(245,158,11,.1);color:var(--yellow);border:1px solid rgba(245,158,11,.25)}
+
+/* Points popup */
+.pts-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:var(--card);border:2px solid var(--green);border-radius:16px;padding:18px 28px;text-align:center;z-index:100;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;pointer-events:none}
+.pts-popup.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+.pts-num{font-size:2.5rem;font-weight:900;font-family:'Space Mono',monospace;color:var(--green)}
+.pts-lbl{font-size:.75rem;color:var(--muted);margin-top:2px}
+
+/* Opponents answered indicator */
+.opponents-bar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.opp-bubble{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:4px 10px;font-size:.68rem;font-weight:700;display:flex;align-items:center;gap:5px;transition:all .3s}
+.opp-bubble.answered{border-color:var(--green);color:var(--green)}
+.opp-bubble .ob-dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.opp-bubble.answered .ob-dot{background:var(--green)}
+
+.next-btn{background:var(--accent);border:none;border-radius:var(--r);color:#000;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:900;margin-top:12px;opacity:0;padding:12px;pointer-events:none;transition:opacity .3s;width:100%}
+.next-btn.show{opacity:1;pointer-events:all}
+
+/* ── FINAL RESULT ── */
+.final-hero{text-align:center;padding:26px 0 18px}
+.final-trophy{font-size:4rem;margin-bottom:8px;animation:bounce .6s ease}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.final-title{font-size:1.5rem;font-weight:900}
+.final-sub{color:var(--muted);font-size:.8rem;margin-top:4px}
+
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:20px 0 24px;height:130px}
+.pod-item{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pod-block{border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:900;width:90px;color:#000}
+.pod-1{height:110px;background:linear-gradient(180deg,#f59e0b,#d97706)}
+.pod-2{height:80px;background:linear-gradient(180deg,#9ca3af,#6b7280)}
+.pod-3{height:60px;background:linear-gradient(180deg,#cd7c2b,#a0522d)}
+.pod-name{font-size:.72rem;font-weight:800;text-align:center;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod-score{font-size:.65rem;color:var(--muted);font-family:'Space Mono',monospace}
+
+.final-list{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+.final-row{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);display:flex;align-items:center;gap:12px;padding:11px 14px}
+.final-row.winner{border-color:var(--yellow);background:rgba(245,158,11,.06)}
+.final-row.me-row{border-color:var(--accent)}
+.fr-rank{font-family:'Space Mono',monospace;font-size:.8rem;font-weight:700;color:var(--muted);width:22px;text-align:center;flex-shrink:0}
+.fr-avatar{font-size:1.2rem;flex-shrink:0}
+.fr-name{font-weight:800;font-size:.88rem;flex:1}
+.fr-score{font-family:'Space Mono',monospace;font-size:.95rem;font-weight:900;color:var(--accent)}
+.fr-correct{font-size:.68rem;color:var(--muted);font-family:'Space Mono',monospace}
+
+.share-box{background:var(--card);border:1.5px dashed var(--border);border-radius:var(--r);padding:14px;text-align:center;margin-bottom:14px}
+.share-box p{font-size:.78rem;color:var(--muted);margin-bottom:8px}
+.share-code{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:900;color:var(--accent);letter-spacing:4px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- LOBBY -->
+<div class="screen active" id="lobbyScreen">
+  <div class="lobby-hero">
+    <div class="lobby-logo">⚡</div>
+    <div class="lobby-title">Желі Жарысы</div>
+    <div class="lobby-sub">Нақты уақытта бәсекелес · А варианты дұрыс</div>
+  </div>
+
+  <div class="input-group">
+    <label>Атыңды жаз</label>
+    <input class="inp" id="playerName" placeholder="Мысалы: Алибек" maxlength="16">
+  </div>
+
+  <button class="big-btn primary" onclick="createRoom()">🎮 Бөлме жасау (Хост)</button>
+  <div class="divider">немесе</div>
+  <div class="input-group">
+    <label>Бөлме коды</label>
+    <input class="inp" id="joinCode" placeholder="6 таңбалы код" maxlength="6" style="text-transform:uppercase;letter-spacing:3px;font-family:'Space Mono',monospace">
+  </div>
+  <button class="big-btn secondary" onclick="joinRoom()">🚀 Бөлмеге кіру</button>
+  <div id="lobbyError" style="color:var(--red);font-size:.78rem;text-align:center;margin-top:8px;min-height:18px"></div>
+</div>
+
+<!-- HOST SETUP -->
+<div class="screen" id="hostSetupScreen">
+  <div class="waiting-hero">
+    <div class="waiting-title">🎮 Бөлме жасалды</div>
+    <div class="waiting-sub">Достарыңды шақыр</div>
+  </div>
+
+  <div class="room-code-box">
+    <div class="room-code-lbl">Бөлме коды</div>
+    <div class="room-code" id="displayCode" onclick="copyCode()">——</div>
+    <div class="copy-hint">👆 басу арқылы көшіруге болады</div>
+  </div>
+
+  <div class="settings-grid">
+    <div class="setting-card">
+      <label>Сұрақ саны</label>
+      <select id="hostQCount">
+        <option value="10">10 сұрақ</option>
+        <option value="15" selected>15 сұрақ</option>
+        <option value="20">20 сұрақ</option>
+        <option value="30">30 сұрақ</option>
+        <option value="50">50 сұрақ</option>
+      </select>
+    </div>
+    <div class="setting-card">
+      <label>Уақыт (сек)</label>
+      <select id="hostTimer">
+        <option value="15">15 сек</option>
+        <option value="20" selected>20 сек</option>
+        <option value="30">30 сек</option>
+        <option value="45">45 сек</option>
+      </select>
+    </div>
+    <div class="setting-card">
+      <label>Тақырып</label>
+      <select id="hostTopic">
+        <option value="all">Барлығы</option>
+        <option value="osi">OSI</option>
+        <option value="vrp">VRP</option>
+        <option value="vlan">VLAN</option>
+        <option value="routing">Маршруттау</option>
+        <option value="ospf">OSPF</option>
+        <option value="stp">STP</option>
+        <option value="acl">ACL</option>
+        <option value="nat">NAT</option>
+        <option value="ethernet">Ethernet</option>
+        <option value="inter">InterVLAN</option>
+        <option value="trunk">Eth-Trunk</option>
+        <option value="aaa">AAA</option>
+        <option value="protocol">Хаттамалар</option>
+        <option value="wlan">WLAN</option>
+        <option value="ipv6">IPv6</option>
+      </select>
+    </div>
+    <div class="setting-card">
+      <label>Ұпай жүйесі</label>
+      <select id="hostScoring">
+        <option value="speed">Жылдамдық + дұрыстық</option>
+        <option value="correct">Тек дұрыстық</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="hostPlayersList"></div>
+  <button class="big-btn green-btn" id="hostStartBtn" onclick="hostStart()" disabled>▶ Тестті бастау</button>
+  <button class="big-btn secondary" onclick="goLobby()">← Артқа</button>
+</div>
+
+<!-- WAITING (joiner) -->
+<div class="screen" id="waitingScreen">
+  <div class="waiting-hero">
+    <div class="waiting-title">⏳ Хосты күтуде…</div>
+    <div class="waiting-sub">Жарыс жақында басталады</div>
+  </div>
+  <div class="waiting-info">
+    <span class="wi-icon">🔑</span>
+    <div class="wi-text">Бөлме коды: <span class="wi-code" id="waitingCodeDisplay">——</span></div>
+    <span class="pulse-dot"></span>
+  </div>
+  <div id="waitingPlayersList"></div>
+  <button class="big-btn secondary" onclick="goLobby()">← Шығу</button>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quizScreen">
+  <div class="quiz-header">
+    <div class="qh-left">
+      <span class="qh-cnt" id="qhCnt">1/15</span>
+      <span class="qh-cat" id="qhCat">OSI</span>
+    </div>
+    <span class="qh-timer" id="qhTimer">20</span>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+  <div class="score-bar" id="scoreBar"></div>
+  <div class="opponents-bar" id="opponentsBar"></div>
+  <div class="qcard">
+    <div class="qnum" id="qNum">Сұрақ #1</div>
+    <div class="qtext" id="qText"></div>
+  </div>
+  <div class="opts" id="optsEl"></div>
+  <div class="answer-status" id="answerStatus"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQ()">Келесі →</button>
+  <div class="pts-popup" id="ptsPopup"><div class="pts-num" id="ptsNum">+1000</div><div class="pts-lbl">ұпай</div></div>
+</div>
+
+<!-- FINAL -->
+<div class="screen" id="finalScreen">
+  <div class="final-hero">
+    <div class="final-trophy" id="finalTrophy">🏆</div>
+    <div class="final-title" id="finalTitle">Жарыс аяқталды!</div>
+    <div class="final-sub" id="finalSub"></div>
+  </div>
+  <div class="podium" id="podium"></div>
+  <div class="final-list" id="finalList"></div>
+  <div class="act-btns" style="display:flex;flex-direction:column;gap:8px">
+    <button class="big-btn primary" onclick="playAgain()">🔁 Тағы ойнау</button>
+    <button class="big-btn secondary" onclick="goLobby()">🏠 Басты бетке</button>
+  </div>
+</div>
+
+<script>
+const ALLDATA=[{cat:"topology",q:"Төмендегі желілік топология түрлерінің қайсысы ең жоғары сенімділікке ие?",a:"Толық байланысқан",w:["Жұлдыз", "Сақина", "Ағаш", "Шина"]},{cat:"osi",q:"OSI эталондық моделінде неше деңгей бар?",a:"7",w:["6", "5", "4", "8"]},{cat:"osi",q:"Қосымшалар деңгейі",a:"Қолданбаларға арналған интерфейстерді ұсынады",w:["Пакеттерді кадрларға инкапсуляциялайды және қателерді тексеруді жүзеге асырады", "Логикалық мекенжайларды анықтайды және деректерді жіберушіден баратын жерге тасымалдайды", "Бит ағындарын деректерді тасымалдау орталары арқылы жібереді", "Деректерді толассыз жіберу процесін орнатады, қолдайды және тоқтатады"]},{cat:"osi",q:"Көрсетімдік деңгейі",a:"Деректер форматтарын түрлендіреді",w:["Қолданбалар үшін интерфейстерді қамтамасыз етеді", "Пакеттерді кадрларға инкапсуляциялайды және қателерді тексеруді жүзеге асырады", "Логикалық мекенжайларды анықтайды және деректерді жіберушіден баратын жерге тасымалдайды", "Бит ағындарын деректерді тасымалдау орталары арқылы жібереді"]},{cat:"osi",q:"Сеанстық деңгей",a:"Өзара әрекеттесуші тараптар арасындағы сеанстарды орнатады, басқарады және аяқтайды",w:["Деректер форматтарын түрлендіреді", "Логикалық мекенжайларды анықтайды және деректерді жіберушіден баратын жерге тасымалдайды", "Бит ағындарын деректерді тасымалдау орталары арқылы жібереді", "Деректерді толассыз жіберу процесін орнатады, қолдайды және тоқтатады"]},{cat:"osi",q:"Көліктік деңгей",a:"Деректерді толассыз жіберу процесін орнатады, қолдайды және тоқтатады",w:["Деректер форматтарын түрлендіреді", "Қолданбалар үшін интерфейстерді қамтамасыз етеді", "Пакеттерді кадрларға инкапсуляциялайды және қателерді тексеруді жүзеге асырады", "Логикалық мекенжайларды анықтайды және деректерді жіберушіден баратын жерге тасымалдайды"]},{cat:"osi",q:"Желілік деңгей",a:"Логикалық мекенжайларды анықтайды және деректерді жіберушіден баратын жерге тасымалдайды",w:["Деректерді толассыз жіберу процесін орнатады, қолдайды және тоқтатады", "Деректер форматтарын түрлендіреді", "Қолданбалар үшін интерфейстерді қамтамасыз етеді", "Пакеттерді кадрларға инкапсуляциялайды және қателерді тексеруді жүзеге асырады"]},{cat:"osi",q:"Арналық деңгей",a:"Пакеттерді кадрларға инкапсуляциялайды және қателерді тексеруді жүзеге асырады",w:["Логикалық мекенжайларды анықтайды және деректерді жіберушіден баратын жерге тасымалдайды", "Деректерді толассыз жіберу процесін орнатады, қолдайды және тоқтатады", "Деректер форматтарын түрлендіреді", "Қолданбалар үшін интерфейстерді қамтамасыз етеді"]},{cat:"osi",q:"Физикалық деңгей",a:"Бит ағындарын деректерді тасымалдау орталары арқылы жібереді",w:["Логикалық мекенжайларды анықтайды және деректерді жіберушіден баратын жерге тасымалдайды", "Деректерді толассыз жіберу процесін орнатады, қолдайды және тоқтатады", "Деректер форматтарын түрлендіреді", "Қолданбалар үшін интерфейстерді қамтамасыз етеді"]},{cat:"osi",q:"Хаттамалардың қайсысы қолданбалы деңгейге жатады",a:"Telnet",w:["TCP", "Ethernet", "ICMP", "IP"]},{cat:"osi",q:"Аталған хаттамалардың қайсысы көліктік деңгейге жатады",a:"TCP",w:["IP", "PPPoE", "Ethernet", "FTP"]},{cat:"osi",q:"Аталған хаттамалардың қайсысы желілік деңгейге жатады",a:"IP",w:["DNS", "Ethernet", "UDP", "TCP"]},{cat:"osi",q:"PPPoE OSI үлгісінің қай деңгейінде жұмыс істейді?",a:"Арналық деңгей",w:["Физикалық деңгей", "Желілік деңгей", "Көліктік деңгей", "Қолданбалы деңгей"]},{cat:"vlan",q:"Коммутатор алынған кадр қай VLAN желісіне тиесілі екенін қалай анықтайды?",a:"Тегтің көмегімен",w:["Тағайындалған MAC-адрес көмегімен", "Дереккөздің МАС-адрес көмегімен", "Канондық формат индикаторының көмегімен", "Интерфейстің көмегімен"]},{cat:"vlan",q:"IEEE 802.1Q стандарты бойынша VLAN тегінің өлшемі",a:"4 байт",w:["8 байт", "16 байт", "4 бит", "8 бит"]},{cat:"protocol",q:"TFTP әдепкі қалпы бойынша қандай портты пайдаланады?",a:"69",w:["23", "80", "21", "25"]},{cat:"protocol",q:"HTTP әдепкі қалпы бойынша қандай портты пайдаланады?",a:"80",w:["23", "69", "21", "25"]},{cat:"protocol",q:"Telnet әдепкі қалпы бойынша қандай портты пайдаланады?",a:"23",w:["80", "69", "21", "25"]},{cat:"protocol",q:"Инкапсуляция дегеніміз не?",a:"Деректерге тақырыптар мен соңғы шектерін қосу",w:["Тақырыптар мен соңғы шектерін жою", "Деректерді маршруттау процесі", "Деректерді электрлік сигналдарға аудару", "Пакеттерді мекенжайлар бойынша сұрыптау"]},{cat:"protocol",q:"Шлюз дегеніміз не?",a:"Хаттамаларды түрлендіруге және маршрутты таңдауға арналған құрылғы",w:["Коммутацияға арналған 2-деңгей құрылғысы", "Желіні басқаруға арналған бағдарламалық қамтамасыз ету", "IP мекенжайларын басқаруға арналған сервер", "Қатынау контроллері"]},{cat:"topology",q:"Қандай желілік топологияда орталық түйін болады",a:"Жұлдыз",w:["Шина", "Сақина", "Толық байланысқан", "Ағаш"]},{cat:"osi",q:"Маршруттау үшін OSI үлгісінің қай деңгейі жауапты?",a:"Желілік деңгей",w:["Арналық деңгей", "Көліктік деңгей", "Қолданбалы деңгей", "Физикалық деңгей"]},{cat:"osi",q:"Ethernet OSI үлгісінің қай деңгейінде жұмыс істейді?",a:"Арналық деңгей",w:["Физикалық деңгей", "Желілік деңгей", "Көліктік деңгей", "Қолданбалы деңгей"]},{cat:"topology",q:"Қандай желі топологиясының сенімділігі жоғары?",a:"Толық байланысқан",w:["Сақина", "Жұлдыз", "Шина", "Ағаш"]},{cat:"protocol",q:"Домендік атауларды IP мекенжайларына түрлендіру үшін қандай протокол қолданылады?",a:"DNS",w:["FTP", "HTTP", "ICMP", "ARP"]},{cat:"osi",q:"Маршрутизаторлар OSI моделінің қай деңгейінде жұмыс істейді?",a:"Желілік деңгей",w:["Арналық деңгей", "Көліктік деңгей", "Қолданбалы деңгей", "Физикалық деңгей"]},{cat:"protocol",q:"Маршрутизатор пакетті алған кезде не істейді?",a:"Тағайындалған мекенжайды оқиды және бағытты таңдайды",w:["Дереккөздің MAC адресін тексереді", "Пакетті өзгертусіз жібереді", "Пакет тақырыбын жояды", "Пакетті хабар тарату режимінде қайта бағыттайды"]},{cat:"protocol",q:"IPv4 желілерінде ARP қандай рөл атқарады?",a:"IP адресті MAC адреске түрлендіреді",w:["Құрылғылар арасындағы жолды анықтайды", "Желі түйіндеріне IP мекенжайларын тағайындайды", "TCP-да терезенің өлшемін көрсетеді", "Маршрутизатордың параметрлерін басқарады"]},{cat:"protocol",q:"MAC адрес дегеніміз не?",a:"Құрылғының желілік интерфейсінің бірегей адресі",w:["Желідегі құрылғының логикалық адресі", "Желідегі маршрутизатордың адресі", "DNS сұрауларында пайдаланылатын адрес", "Қайталанатын IP адрес"]},{cat:"protocol",q:"Қандай хаттама қосылусыз байланысты қамтамасыз етеді?",a:"UDP",w:["TCP", "HTTP", "FTP", "DNS"]},{cat:"protocol",q:"IPv4 мекенжайының ұзындығы қанша?",a:"32 бит",w:["16 бит", "64 бит", "128 бит", "48 бит"]},{cat:"vrp",q:"VRP дегеніміз не?",a:"Huawei құрылғысының операциялық жүйесінің платформасы",w:["Маршруттау хаттамасы", "Деректерді қорғау механизмі", "Виртуалдандыру жүйесі", "Виртуалды маршрутизаторлар желісі"]},{cat:"vrp",q:"Жүйелік конфигурация режиміне өту үшін қандай команда пайдаланылады?",a:"system-view",w:["user-view", "system-config", "config-mode", "enable-view"]},{cat:"vrp",q:"Ағымдағы жұмыс каталогын қарау үшін қандай команда пайдаланылады?",a:"pwd",w:["ls", "cd", "dir", "file-info"]},{cat:"vrp",q:"Ағымдағы конфигурацияларды сақтау үшін қандай команданы орындау керек?",a:"save",w:["config-save", "store", "backup-config", "commit"]},{cat:"vrp",q:"Құрылғыға локальді қосылу үшін қандай интерфейс қолданылады?",a:"Консольдық порт",w:["Ethernet", "SSH", "Telnet", "VTY"]},{cat:"vrp",q:"Өшірілген интерфейсті қандай команда белсендіреді?",a:"undo shutdown",w:["activate", "no shutdown", "enable interface", "start-interface"]},{cat:"vrp",q:"Интерфейстің қандай түрі логикалық және басқару үшін тұрақты болып табылады?",a:"Loopback",w:["Ethernet", "Serial", "Physical", "Virtual"]},{cat:"vrp",q:"VRP пайдаланушысының ең жоғары привилегия деңгейі қандай болуы мүмкін?",a:"15",w:["7", "10", "3", "20"]},{cat:"vrp",q:"Display user-interface командасы нені орындауға мүмкіндік береді?",a:"Пайдаланушы интерфейстері туралы ақпаратты көрсету",w:["Интерфейстердің параметрлерін өзгерту", "Ағымдағы конфигурацияны сақтау", "Қолданушы параметрлерін жою", "Интерфейс режиміне өту"]},{cat:"vrp",q:"Құрылғыны қайта іске қоспас бұрын конфигурацияларды сақтамасаңыз не болады?",a:"Соңғы сақталған конфигурация жүктеледі",w:["Конфигурациялар жойылады", "Конфигурациялар өзгеріссіз қалады", "Құрылғы қайта іске қосылмайды", "Құрылғы әдепкі параметрлерге оралады"]},{cat:"vrp",q:"Ағымдағы және келесі жүйені іске қосу параметрлерін қандай команда көрсетеді?",a:"display startup",w:["display config", "show boot", "system-info", "view-startup"]},{cat:"vrp",q:"Конфигурацияларды VRP жүйесінде сақтау үшін әдепкі бойынша қандай файл пайдаланылады?",a:"vrpcfg.cfg",w:["startup.cfg", "bootfile.cfg", "config.vrp", "system.cfg"]},{cat:"protocol",q:"Интернетте қандай хаттама жиі қолданылады?",a:"IPv4",w:["IPv6", "IPv5", "ICMP", "UDP"]},{cat:"protocol",q:"Қате туралы хабарларды жіберу үшін қандай протокол қолданылады?",a:"ICMP",w:["UDP", "TCP", "IGMP", "NAT"]},{cat:"protocol",q:"IP тақырыбындағы TTL мәні нені білдіреді?",a:"Пакет өтуі мүмкін маршрутизаторлардың максималды саны",w:["IP тақырыбының ұзындығы", "Пакеттегі байттардың жалпы саны", "Тағайындау хаттамасы", "Пакетті өңдеу уақыты"]},{cat:"protocol",q:"Қандай хатаммада \"Хаттама\" өрісінің мәні 17-ге тең болады?",a:"UDP",w:["TCP", "ICMP", "IGMP", "IPv6"]},{cat:"protocol",q:"С класының IP мекенжайларының ауқымы қандай?",a:"192.0.0.0–223.255.255.255",w:["128.0.0.0–191.255.255.255", "0.0.0.0–127.255.255.255", "224.0.0.0–239.255.255.255", "240.0.0.0–255.255.255.255"]},{cat:"routing",q:"IP пакеттерін бір ішкі желіден екіншісіне тасымалдау процесі қалай аталады?",a:"Маршруттау",w:["Маршруттарды жинақтау", "Біріктіру", "Инкапсуляция", "Хаттамалау"]},{cat:"routing",q:"Маршруттау кестесінде қандай ақпарат бар?",a:"Оңтайлы маршруттар",w:["Барлық белгілі маршруттар", "Сілтеме деңгейінің хаттамалары", "Тек статикалық маршруттар", "Тек динамикалық маршруттар"]},{cat:"routing",q:"Статикалық маршруттардың қандай кемшілігі бар?",a:"Топологияның өзгеруіне бейімделмейді",w:["Жинақтауды қолдамайды", "Құрылғының көбірек ресурстарын қажет етеді", "ARP пайдалануды талап етеді", "Көбірек жадты пайдаланады"]},{cat:"routing",q:"Қашықтық векторын бағыттау алгоритмі қандай протоколды пайдаланады?",a:"RIP",w:["IS-IS", "OSPF", "BGP", "ICMP"]},{cat:"routing",q:"IGP хаттамаларының міндеті қандай?",a:"Автономды жүйе ішінде маршруттау",w:["Автономды жүйелер арасындағы маршруттау", "Желілік интерфейстерді басқару", "Желілік қателерді диагностикалау", "ICMP бағытын өзгерту"]},{cat:"routing",q:"Қандай хаттама EGP ретінде жіктеледі?",a:"BGP",w:["OSPF", "RIP", "IS-IS", "ICMP"]},{cat:"routing",q:"OSPF-те қолданылатын негізгі алгоритм қандай?",a:"SPF",w:["Беллман-Форд алгоритмі", "Арна күйінің алгоритмі", "Қашықтық векторының алгоритмі", "Дейкстраның алгоритмі"]},{cat:"routing",q:"Маршрутизатордың қандай түрі басқа автономды жүйелермен маршруттармен алмасады?",a:"ASBR",w:["ABR", "Ішкі маршрутизатор", "DR", "BDR"]},{cat:"ospf",q:"OSPF маршрутизаторы қай кезеңде Full күйіне өтеді?",a:"LSDB базалары синхрондалғаннан кейін",w:["Hello алғаннан кейін", "LSA генерациясынан кейін", "Жетекші маршрутизаторды таңдағаннан кейін", "LSR жібергеннен кейін"]},{cat:"ospf",q:"OSPF-та Loopback интерфейстері конфигурацияланбаған жағдайда қандай маршрутизатор идентификаторы пайдаланылады?",a:"Ең үлкен IP адрес",w:["Бірінші қол жетімді физикалық интерфейс", "Ең кіші IP адрес", "DR IP адресі", "Әдепкі бойынша 0.0.0.0"]},{cat:"ospf",q:"OSPF-та маршрутизаторлардың приоритеттері бірдей болса не болады?",a:"Үлкен идентификаторы бар маршрутизатор таңдалады",w:["Идентификаторы азырақ маршрутизатор таңдалады", "Әдепкі режим қолданылады", "DR тағайындалмайды", "DR кездейсоқ таңдалады"]},{cat:"ospf",q:"DR/BDR таңдағаннан кейін OSPF көршілестігінің қандай мәртебесіне қол жеткізіледі?",a:"2-way",w:["Init", "Exstart", "Exchange", "Loading"]},{cat:"ospf",q:"LSA алғанын растау үшін қандай OSPF пакеті пайдаланылады?",a:"LSAck",w:["LSR", "Hello", "DD", "LSU"]},{cat:"ospf",q:"Көршілес маршрутизаторлардың дерекқорларын синхрондау процесі қалай аталады?",a:"LSDB синхрондау",w:["Аутентификация", "LSA салыстыру", "Көршілерді анықтау", "Маршруттау базасын қайта жүктеу"]},{cat:"ospf",q:"Hello пакеті OSPF жұмысында қандай рөл атқарады?",a:"Көршілерді анықтау",w:["Деректер қорын синхрондау", "DR таңдау", "LSDB генерациясы", "Маршруттарды жаңарту"]},{cat:"ethernet",q:"Ethernet желілерінде соқтығысуды болдырмау үшін қандай механизм қолданылады?",a:"CSMA/CD",w:["TCP/IP", "ARP", "STP", "DNS"]},{cat:"ethernet",q:"FF-FF-FF-FF-FF-FF MAC адресі нені білдіреді?",a:"Хабар тарату адресі",w:["Бір адрестік адрес", "Көп адрестік адрес", "Жергілікті адрес", "Резервтелген адрес"]},{cat:"ethernet",q:"Ethernet кадрының ең аз ұзындығы қанша?",a:"64 байт",w:["128 байт", "32 байт", "1500 байт", "1518 байт"]},{cat:"ethernet",q:"2-деңгей коммутаторлары қандай функцияны орындайды?",a:"MAC адрес негізінде кадрларды жіберу",w:["Пакеттерді IP адрес негізінде жіберу", "Бағыттауды басқарады", "Интернетке қолжетімділікті қамтамасыз етеді", "Желіні шабуылдардан қорғайды"]},{cat:"ethernet",q:"IP мекенжайы бойынша MACадресті анықтау үшін қандай протокол қолданылады?",a:"ARP",w:["TCP", "DHCP", "ICMP", "UDP"]},{cat:"ethernet",q:"MAC адрес ұзындығы қанша?",a:"48 бит",w:["32 бит", "64 бит", "128 бит", "16 бит"]},{cat:"ethernet",q:"Бір адрестік MAC адресті қандай сипаттама ерекшелендіреді?",a:"Бір түйінді анықтайды",w:["Түйіндер тобын анықтайды", "Желінің барлық түйіндерін анықтайды", "Тек хабар таратуда қолданылады", "DHCP протоколы үшін резервтелген"]},{cat:"ethernet",q:"MAC адрестер контекстінде OUI дегеніміз не?",a:"Өндірушіні анықтайтын MAC адрестің алғашқы 3 байты",w:["Құрылғыны анықтайтын MAC адрестің соңғы 3 байты", "Желіде деректерді беруге арналған хаттама", "Деректер ағындарын басқаруға арналған аббревиатура", "Желілердің қауіпсіздік стандарты"]},{cat:"ethernet",q:"MAC адрес кестесіндегі қартаю уақыты дегеніміз не?",a:"Жаңарту болмаған кезде жазба жойылатын уақыт",w:["Кадрды өңдеудің максималды уақыты", "Кадрды қайта жібермес бұрын күту уақыты", "Пакетті өңдеудің ең аз уақыты", "ARP сұранысының орындалу уақыты"]},{cat:"ethernet",q:"Ethernet неліктен кадрдың ең аз ұзындығын пайдаланады?",a:"Қақтығыстардың туындауын болдырмау үшін",w:["Деректердің тым баяу тасымалдануын болдырмау үшін", "Желінің өткізу қабілеттілігін арттыру үшін", "Деректерді тасымалдау шығындарын азайту үшін", "Хабар таратуды қолдау үшін"]},{cat:"vlan",q:"VLAN дегеніміз не?",a:"2-деңгейде желіні логикалық бөлу",w:["Маршруттау хаттамасы", "Коммутаторлар арасындағы физикалық байланыс", "Деректер ағындарын басқару тәсілі", "Коммутаторды басқару бағдарламасы"]},{cat:"vlan",q:"VLAN кадрындағы TPID мәні қандай?",a:"0x8100",w:["0x0800", "0x0806", "0x0001", "0xFFFF"]},{cat:"vlan",q:"Қанша VLAN идентификаторын пайдалануға болады?",a:"4094",w:["4096", "4092", "1024", "2048"]},{cat:"vlan",q:"PVID нені білдіреді?",a:"Интерфейс үшін әдепкі VLAN идентификаторы",w:["VLAN желісіне приоритет береді", "VLAN маршруттау хаттамасы", "VLAN инкапсуляциясының түрі", "VLAN интерфейсінің түрі"]},{cat:"vlan",q:"Қандай кадрлар тегтелген кадрлар деп аталады?",a:"VLAN идентификаторы бар кадрлар",w:["VLAN идентификаторы жоқ кадрлар", "Трансляцияның кадрлары", "Мультикасттық тарату кадрлары", "Форматтары дұрыс емес кадрлар"]},{cat:"vlan",q:"VLAN-да access режимінде интерфейс не істейді?",a:"Тек тегтері жоқ кадрларды өткізіп жібереді",w:["Тек тегтелген кадрларды өткізіп жібереді", "Тегтері бар және тегтері жоқ кадрларды өткізіп жібереді", "Тек таратылатын кадрларды өткізіп жібереді", "Тек бір VLAN желісінің кадрларын өткізіп жібереді"]},{cat:"vlan",q:"Коммутатор trunk портта тегсіз кадрларды қалай өңдейді?",a:"PVID негізінде VLAN тегін қосады",w:["Барлық VLAN желілеріне кадрларды өткізіп жібереді", "Кадрларды қабылдамайды", "Кадрларды хабар тарату кадрларына түрлендіреді", "Кадрларды оқшаулайды"]},{cat:"vlan",q:"Неліктен VLAN желі қауіпсіздігін арттырады?",a:"Кең таратымды домендерді оқшаулайды",w:["Желілік интерфейстерді маска бойынша бөледі", "MAC адрестерді пайдалануды шектейді", "Деректерді бағыттауды жеңілдетеді", "Әрбір кадр үшін шифрлауды қолданады"]},{cat:"vlan",q:"Интерфейс негізінде VLAN желілері қалай тағайындалады?",a:"PVID пайдалана отырып",w:["IP-адрес маскасы бойынша", "Қауіпсіздік саясаты негізінде", "ARP сұраулары арқылы", "SNMP арқылы"]},{cat:"vlan",q:"Коммутатор интерфейсі өзгерген кезде VLAN тағайындаудың қандай әдісі тұрақтылықты қамтамасыз етеді?",a:"MAC адрестер негізінде",w:["Интерфейс негізінде", "IP ішкі желі негізінде", "Саясат негізінде", "Хаттама негізінде"]},{cat:"vlan",q:"MAC адрестерге негізделген VLAN тағайындаудың қандай кемшілігі бар?",a:"MAC адрестерді қолдан жасау мүмкіндігі",w:["Ресурстардың жоғары шығындары", "Күрделі конфигурация", "Ішкі желі маскасының шектеулері", "Гибридті интерфейстермен қолдау көрсетілмейді"]},{cat:"vlan",q:"VLAN желілерін қалай жоюға болады?",a:"undo vlan",w:["vlan batch remove", "Vlan delete", "remove vlan", "disable vlan"]},{cat:"vlan",q:"Қандай команда VLAN диапазонын жасайды?",a:"vlan batch {vlan-id1 to vlan-id2}",w:["create vlan vlan-id1-vlan-id2", "vlan range vlan-id1 vlan-id2", "vlan new {vlan-id1 to vlan-id2}", "vlan-create vlan-id1 vlan-id2"]},{cat:"vlan",q:"Port trunk allow-pass vlan all командасы нені білдіреді?",a:"Транк порттағы барлық VLAN желілеріне рұқсат береді",w:["Транк порттағы барлық VLAN желілерін шектейді", "Транк порттан барлық VLAN желілерін жояды", "Барлық VLAN желілеріне тег қосады", "Әдепкі бойынша PVID орнатады"]},{cat:"vlan",q:"display vlan командасы нені көрсетеді?",a:"VLAN конфигурациясы туралы ақпарат",w:["Тек белсенді VLAN желілері", "VLAN MAC адрестерінің кестесі", "VLAN IP адрестерінің тізімі", "VLAN серверінің журналы"]},{cat:"vlan",q:"Әдепкі бойынша қандай VLAN тағайындалады?",a:"VLAN 1",w:["VLAN 0", "VLAN 4095", "VLAN 1024", "VLAN 255"]},{cat:"stp",q:"STP нені білдіреді?",a:"Spanning Tree Protocol",w:["Standard Tree Protocol", "Switching Traffic Protocol", "Segment Tree Processing", "Secure Transfer Protocol"]},{cat:"stp",q:"STP қандай негізгі мәселені шешеді?",a:"Желідегі ілмектерді болдырмау",w:["Желінің өткізу қабілеттілігін арттыру", "Порттар арасындағы жүктемені теңестіру", "Деректерді беру жылдамдығын жақсарту", "IP адрестерді бөлу"]},{cat:"stp",q:"STP-дағы түбірлік көпір дегеніміз не?",a:"BID ең аз құрылғы",w:["Желінің логикалық орталығы", "Ең жоғары приоритетке ие құрылғы", "Ең жоғары MAC мекенжайы бар маршрутизатор", "Максималды өткізу қабілеттілігі бар арна"]},{cat:"stp",q:"STP-да жолдың құнын қандай параметр анықтайды?",a:"Порттың өткізу қабілеттілігі",w:["MAC адрес басымдығы", "Кабель ұзындығы", "Арнаға жүктеме", "Интерфейс түрі"]},{cat:"stp",q:"Түбірлік көпірге ең жақсы жолды қамтамасыз ететін порт қалай аталады?",a:"Түбір порты",w:["Баламалы порт", "Белгіленген порт", "Резервтік порт", "Транк порт"]},{cat:"stp",q:"Ілмектердің алдын алу үшін құлыпталатын портқа қандай рөл тағайындалады?",a:"Баламалы порт",w:["Резервтік порт", "Белгіленген порт", "Түбір порты", "Әдепкі порт"]},{cat:"stp",q:"Түбірлік көпірді таңдау үшін қандай идентификатор пайдаланылады?",a:"BID (Bridge ID)",w:["MAC-адрес", "PID (Port ID)", "RPC (Root Path Cost)", "IP-адрес"]},{cat:"stp",q:"BPDU-да қандай ақпарат бар?",a:"Конфигурация деректері және STP параметрлері",w:["Құрылғылардың IP адрес және MAC адрес", "Қосылған құрылғылардың тізімі", "Маршруттау деректері", "Коммутатор жұмысының журналдары"]},{cat:"stp",q:"Түбір көпіріндегі жолдың құны қанша?",a:"0",w:["10", "100", "1000", "Өткізу қабілетіне байланысты"]},{cat:"stp",q:"Түбірлік көпірге бірнеше жол болған жағдайда қандай порт блокталады?",a:"Жолдың ең жоғары құны бар порт",w:["Ең аз приоритеті бар порт", "Ең кіші MAC адрес бар порт", "Ең жоғары өткізу қабілеттілігі бар порт", "Кабельдің максималды ұзындығы бар порт"]},{cat:"stp",q:"STP-дағы балама портпен не болады?",a:"Ол пайдаланушы трафигін жіберу үшін блокталады",w:["Ол транк портқа айналады", "Ол тек BPDU жібереді", "Ол тек VLAN 1 трафигін қабылдайды", "Ол өшіріледі"]},{cat:"stp",q:"Тракфикті жібермей, тек MAC адрестерді үйрену үшін STP-дегі порттың қандай күйі пайдаланылады?",a:"Learning",w:["Blocking", "Listening", "Forwarding", "Disabled"]},{cat:"stp",q:"Көпірдің әдепкі приоритет мәні қандай?",a:"32768",w:["128", "4096", "0", "65535"]},{cat:"stp",q:"RSTP STP-мен салыстырғанда не істейді?",a:"Резервтік порттар арқылы трафикті жіберуді оңтайландырады",w:["Порт күйлерінің санын көбейтеді", "Топологияның баяу қалпына келуін қамтамасыз етеді", "BPDU пайдалану қажеттілігін жояды", "Кадрларды өңдеудегі кідірісті арттырады"]},{cat:"inter",q:"InterVLAN маршруттау дегеніміз не?",a:"Маршрутизатор немесе 3-деңгей құрылғысы арқылы VLAN желілері арасында деректер алмасу",w:["2-деңгейде VLAN желілерін құру", "VLAN желілерінде IP адрестерді бөлу", "VLAN өткізу қабілеттілігін арттыру", "VLAN желілерінде кең таратымды таратуды басқару"]},{cat:"inter",q:"Ішкі интерфейстер InterVLAN маршруттауында қандай рөл атқарады?",a:"Маршрутизатордағы VLAN тегтерін жояды",w:["Жеке VLAN желілерін жасаңыз", "MAC адрестерді таратады", "Маршрутизаторға жүктемені азайтады", "Кең таратымды дауылдарды басқарады"]},{cat:"inter",q:"Dot1q VLAN тегін жоюды қай команда белсендіреді?",a:"dot1q termination vid",w:["arp broadcast enable", "enable vlan tagging", "vlanif enable", "vlan tagging enable"]},{cat:"inter",q:"Субинтерфейстегі arp broadcast enable командасы не үшін пайдаланылады?",a:"ARP хабар кең таратымды пакеттерін жіберу үшін",w:["Пакеттерге VLAN тегтерін қосу үшін", "VLAN желілері арасындағы маршруттауды белсендіру үшін", "Интерфейстің жұмысын жақсарту үшін", "MAC адрестердің кестесін жасау үшін"]},{cat:"inter",q:"VLANIF интерфейсі қандай рөл атқарады?",a:"VLAN желілері үшін логикалық шлюз ретінде қызмет етеді",w:["VLAN желілері үшін физикалық шлюз ретінде қызмет етеді", "Трафикті VLAN желілері арасында бөледі", "Маршруттау кестелерін басқарады", "VLAN IP адрестерді конфигурациялайды"]},{cat:"inter",q:"Маршрутизатордың ішкі интерфейсіндегі VLAN тегтерімен не болады?",a:"Олар пакеттерді жөнелту немесе өңдеу алдында жойылады",w:["Олар әрбір пакетке қосылады", "Олар еленбейді", "Олар IP адрестерге түрлендіріледі", "Олар барлық VLAN желілері үшін қайталанады"]},{cat:"inter",q:"Тегтелген пакеттерді VLAN желілері арасында тасымалдау үшін нені конфигурациялау керек?",a:"Транк немесе гибридті интерфейс",w:["Тек транк интерфейс", "Тек гибридті интерфейс", "2 деңгей интерфейсі", "Басқарылатын интерфейс"]},{cat:"inter",q:"Маршрутизатордағы VLAN желілерін тоқтату үшін қандай интерфейс қолданылады?",a:"Субинтерфейс",w:["Магистральдық интерфейс", "Басқарылатын интерфейс", "Гибридті интерфейс", "Физикалық интерфейс"]},{cat:"inter",q:"VLANIF интерфейсін қандай команда жасайды?",a:"interface vlanif vlan-id",w:["vlan create vlan-id", "vlan interface configure", "ip vlan routing enable", "interface vlan-id create"]},{cat:"inter",q:"InterVLAN маршруттауының негізгі мақсаты қандай?",a:"VLAN желілері арасындағы байланысты қамтамасыз ету",w:["VLAN өткізу қабілеттілігін арттыру", "VLAN желілеріндегі IP мекенжайларын басқару", "Таратылатын трафикті барынша азайту", "Желідегі маршрутизаторлар санын азайту"]},{cat:"inter",q:"Пакеттерді VLAN желілері арасында бағыттауға қандай компонент жауап береді?",a:"Маршрутизатор немесе 3-деңгей коммутаторы",w:["2-деңгей коммутаторы", "Физикалық интерфейс", "Транк порт", "MAC адрестер кестесі"]},{cat:"inter",q:"Субинтерфейс нөмірі үшін әдетте қандай идентификатор пайдаланылады?",a:"Субинтерфейспен байланысты VLAN идентификаторы",w:["Ерікті мән", "Маршрутизатордың IP адресі", "Коммутатордың MAC адресі", "Физикалық интерфейстің нөмірі"]},{cat:"trunk",q:"Eth-Trunk қатысушы интерфейстері үшін қандай параметрлер бірдей болуы керек?",a:"Интерфейс жылдамдығы және дуплексті режим",w:["Ішкі желі маскасы және IP адрес", "VLAN және MAC адрестер", "Интерфейс түрі және кадр ұзындығы", "Маршруттау хаттамасы және шлюз"]},{cat:"trunk",q:"LACP жүйесінде интерфейстің күйін анықтау үшін не қолданылады?",a:"Синхрондау, жинау және тарату жалаушалары",w:["Cost өрісі", "Маршруттау кестесі", "OSPF хаттамасы", "Интерфейс жылдамдығы"]},{cat:"trunk",q:"Жиі өзгеретін IP адрестер үшін жүктемені теңестірудің қай түрі қолайлы?",a:"IP адрестер негізінде",w:["MAC адрестер негізінде", "Бастапқы порт негізінде", "Пакеттің ұзындығына байланысты", "Жөнелту уақыты негізінде"]},{cat:"trunk",q:"Приоритеттер тең болған кезде LACP жүйесінде актер таңдау үшін қандай MAC адрес пайдаланылады?",a:"Мәні ең аз MAC адрес",w:["Мәні ең үлкен MAC адрес", "Кез келген қатысушының MAC адрес", "Әдепкі MAC адрес", "Кездейсоқ таңдалған MAC адрес"]},{cat:"trunk",q:"Пакеттерді ретсіз жеткізуге не себеп болуы мүмкін?",a:"Пакеттер бойынша жүктемені теңестіру",w:["Ағындар бойынша жүктемені теңестіру", "VLAN желісін қате орнату", "Жүктемені теңестірудің болмауы", "Өткізу қабілетін арттыру"]},{cat:"trunk",q:"Eth-Trunk ажыратылған кезде желінің сенімділігін қандай механизм қамтамасыз етеді?",a:"Сервистерді резервтік жолдарға ауыстыру",w:["NAT", "VLAN", "OSPF хаттамасы", "RIP хаттамасы"]},{cat:"trunk",q:"CSS және iStack пайдаланудың қандай артықшылығы бар?",a:"Желіні басқаруды жеңілдетеді",w:["Өткізу қабілетін төмендетеді", "Жүктемені теңестіруді болдырмайды", "VLAN желілерін орнатудың күрделілігін арттырады", "Eth-Trunk қажеттілігін жояды"]},{cat:"trunk",q:"Егер Eth-Trunk дұрыс конфигурацияланбаған болса, трафикпен не болады?",a:"Трафик бір арнамен жіберіледі",w:["Пакеттер біркелкі бөлінеді", "Пакеттер кездейсоқ түрде жіберіледі", "Барлық пакеттер жойылады", "Трафик шлюзге бағытталады"]},{cat:"acl",q:"ACL нені білдіреді?",a:"Қол жеткізуді басқару элементтерінің тізімі",w:["Қолжетімділік деңгейін бақылау", "Кеңейтілген жергілікті желіні басқару", "Логиканы адрестік бақылау", "Желілерді автоматтандырылған басқару"]},{cat:"acl",q:"ACL ережелерінде қандай әрекет қолданылады?",a:"permit/deny",w:["enable/disable", "accept/reject", "allow/block", "open/close"]},{cat:"acl",q:"Кеңейтілген ACL үшін қандай сандар диапазоны пайдаланылады?",a:"3000–3999",w:["2000–2999", "4000–4999", "5000–5999", "6000–6999"]},{cat:"acl",q:"Кеңейтілген ACL қандай опцияларды қамтуы мүмкін?",a:"Жоғарыда аталғандардың барлығы",w:["Дереккөздің ІР адресі", "Хаттама түрі", "Межелі порт нөмірі", "Уақыт диапазоны"]},{cat:"acl",q:"Атаулы ACL-де қандай сәйкестендіру әдісі қолданылады?",a:"Аты",w:["Нөмірі", "Қойылмалы таңба маскасы", "Интерфейстің мекенжайы", "Приоритет"]},{cat:"acl",q:"Егер пакет ешбір ACL ережесіне сәйкес келмесе не болады?",a:"Пакет бұғатталады",w:["Пакет жіберіледі", "Пакет қабылданбайды", "ACL ережені автоматты түрде қосады", "Ерекшелік жасалады"]},{cat:"acl",q:"Жүйе пакеттерді ACL ережелерімен қандай ретпен салыстырады?",a:"Ең төменнен ең жоғары санға дейін",w:["Ең жоғарыдан ең төменгі санға дейін", "Кездейсоқ тәртіпте", "Ереженің аты бойынша", "Пакеттердің басымдылығы ретімен"]},{cat:"acl",q:"Қандай ереже ACL жүйесінде барлық IP адрестерге рұқсат береді?",a:"rule permit source 0.0.0.0 255.255.255.255",w:["rule permit source 255.255.255.255 0.0.0.0", "rule deny source 0.0.0.0 255.255.255.255", "rule permit source 192.168.1.1 255.255.255.255", "rule deny source any"]},{cat:"acl",q:"Шығыс трафикті сүзу үшін қандай ереже қолданылады?",a:"outbound",w:["inbound", "permit-only", "deny-all", "traffic-filter"]},{cat:"acl",q:"ACL ережелерінің идентификаторлары үшін әдепкі қадам нөмірі қандай?",a:"5",w:["1", "10", "15", "20"]},{cat:"acl",q:"ACL интерфейсін байланыстыру үшін қандай пәрмен қолданылады?",a:"traffic-filter",w:["apply-acl", "enable-acl", "attach-acl", "filter-apply"]},{cat:"acl",q:"MAC адрестерге негізделген трафикті сүзу үшін ACL қандай түрі қолданылады?",a:"2-ші деңгейлі ACL",w:["Кеңейтілген", "Базалық", "Атаулы", "Пайдаланушы"]},{cat:"acl",q:"\"deny source 192.168.1.0 0.0.0.255\" ережесі не үшін арналған?",a:"Көрсетілген сегменттен трафикке тыйым салу",w:["Көрсетілген сегменттен трафикке рұқсат беру", "Трафикті басқа сегментке бағыттау", "Көрсетілген сегменттен трафикті елемеу", "Тек белгілі бір портқа рұқсат етіңіз"]},{cat:"aaa",q:"ААА нені білдіреді?",a:"Авторизация, Аутентификация және Есепке алу",w:["Әкімшілендіру, Аутентификация және талдау", "Мұрағаттау, Авторизациялау және Әкімшілендіру", "Талдау, Есепке алу және Авторизациялау", "Адрестеу, Авторизациялау және Аутентификациялау"]},{cat:"aaa",q:"Қандай аутентификация режимі пайдаланушының жеке басын растауды қажет етпейді?",a:"Аутентификация жоқ",w:["Қашықтан аутентификациялау", "Локальды аутентификация", "RADIUS", "HWTACACS"]},{cat:"aaa",q:"Деректерді тасымалдау үшін RADIUS қандай протоколды пайдаланады?",a:"UDP",w:["TCP", "FTP", "HTTP", "ICMP"]},{cat:"aaa",q:"Әкімшілер үшін әдепкі домен қандай?",a:"default_admin",w:["admin_default", "default", "admin_domain", "user_default"]},{cat:"aaa",q:"Аутентификация процесінде қандай функция орындалады?",a:"Пайдаланушы аты мен құпиясөзді тексеру",w:["Пайдаланушының рұқсаттарын тексеру", "Пайдаланушының әрекеттерін жазу", "Доменді орнату", "Желілік трафикті бөлу"]},{cat:"aaa",q:"RADIUS серверіне пайдаланушы ақпаратын тасымалдауға не жауапты?",a:"NAS",w:["DHCP", "DNS", "FTP", "SNMP"]},{cat:"aaa",q:"Telnet және FTP үшін ең жиі қолданылатын аутентификация режимі қандай?",a:"Локальды аутентификация",w:["Қашықтан аутентификациялау", "Аутентификация жоқ", "Автоматты аутентификация", "Біріктірілген аутентификация"]},{cat:"aaa",q:"Авторизация схемасын конфигурациялау үшін қандай команда пайдаланылады?",a:"authorization-scheme",w:["set authorization-mode", "configure authorization-scheme", "enable authorization", "display authorization-config"]},{cat:"aaa",q:"RADIUS пайдалану қандай артықшылықты қамтамасыз етеді?",a:"Орталықтандырылған сұраныстарды өңдеу",w:["Орнатудың жоғары күрделілігі", "Пайдаланушыларды ІР бойынша шектеу", "VLAN желілерін жеңілдетілген басқару", "Деректерді жергілікті жерде сақтау"]},{cat:"nat",q:"NAT не үшін қолданылады?",a:"Жеке IP адрестерді көпшілікке арналған адрестерге түрлендіру үшін",w:["Пакеттерді жергілікті желіде бағыттау үшін", "Желіге қолжетімділікті бақылау үшін", "IP адрестерді динамикалық тағайындау үшін", "Деректердің қауіпсіздігін қамтамасыз ету үшін"]},{cat:"nat",q:"Неліктен жеке IP адрестері бар пакеттер Интернетте жіберілмейді?",a:"Жеке адрестер үшін маршруттардың болмауына байланысты",w:["Өткізу жолағының шектелуіне байланысты", "Қауіпсіздіктің жоғары деңгейіне байланысты", "DNS шектеулеріне байланысты", "Адрестердің қайшылықтарына байланысты"]},{cat:"nat",q:"Қандай IP адрес аудару әдісі бір жалпы мекенжайға порттар арқылы бірнеше жеке адрестерге сәйкес келуге мүмкіндік береді?",a:"NAPT",w:["Статикалық NAT", "Динамикалық NAT", "DHCP хаттамасы", "PPPoe хаттамасы"]},{cat:"nat",q:"NAT аббревиатурасы нені білдіреді?",a:"Network Address Translation",w:["Network Access Transfer", "Node Allocation Table", "Network Application Tracking", "None of the above"]},{cat:"nat",q:"IP адрестерді автоматты түрде конфигурациялау үшін қандай протокол қолданылады?",a:"DHCP",w:["NAT", "PPPoE", "SNMP", "FTP"]},{cat:"nat",q:"Қандай NAT түрі сыртқы құрылғыларға ішкі серверге қосылуға мүмкіндік береді?",a:"Статикалық NAT",w:["Динамикалық NAT", "Портты түрлендірусіз NAT", "NAPT", "DHCP NAT"]},{cat:"nat",q:"Интернетке қолжетімділігі бар үй пайдаланушылары үшін NAT жүйесінің қай түрі жиі пайдаланылады?",a:"NAPT",w:["Динамикалық NAT", "Статикалық NAT", "Тура NAT", "Жергілікті NAT"]},{cat:"nat",q:"NAT жеке желілер үшін конфигурацияланбаса не болады?",a:"Жеке желіден трафик Интернетке жете алмайды",w:["Құрылғылар Интернетпен байланыса алады", "Жеке мекенжайлар автоматты түрде жалпыға қолжетімді мекенжайларға түрлендіріледі", "Желінің өткізу қабілеті артады", "Порттарды автоматты түрде тағайындау орын алады"]},{cat:"nat",q:"Неліктен NAPT басқа NAT түрлеріне қарағанда жиі қолданылады?",a:"Ол көптеген құрылғыларға бір жалпыға ортақ IP адрес пайдалануға мүмкіндік береді",w:["Ол трафикті жылдамырақ өңдейді", "Ол неғұрлым қауіпсіз", "Ол автоматты түрде IP адрестерді тағайындайды", "Ол IPv6 қолдайды"]},{cat:"app",q:"Қандай желі қалалық аумақтарды қамтиды және деректерді беру жылдамдығы жоғары?",a:"MAN",w:["WAN", "LAN", "VPN", "SAN"]},{cat:"app",q:"FTP-да басқару хабарларын жіберу үшін әдепкі порт қандай?",a:"21",w:["20", "22", "23", "80"]},{cat:"app",q:"Мәтіндік файлдарды жіберу үшін FTP қандай тасымалдау режимі қолданылады?",a:"ASCII",w:["Екілік", "Белсенді", "Пассивті", "Аралас"]},{cat:"app",q:"Гипермәтіндік беттер үшін әдетте қандай файл кеңейтілімі қолданылады?",a:".html",w:[".txt", ".xml", ".css", ".exe"]},{cat:"app",q:"Веб-беттерді тасымалдау үшін қандай протокол қолданылады?",a:"HTTP",w:["FTP", "DHCP", "DNS", "TFTP"]},{cat:"app",q:"DHCP клиенті IP адрес сұрау үшін пакеттің қандай түрін пайдаланады?",a:"DHCP Discover",w:["DHCP Offer", "DHCP Request", "DHCP Acknowledge", "DHCP Release"]},{cat:"app",q:"DHCP сервері басқа серверлердің тағайындалған IP адресін пайдаланбауын қалай қамтамасыз етеді?",a:"DHCP Offer бір адрестік пакетін жібереді",w:["Шифрлауды қолданады", "Адрестерді аударуды орындайды", "Дерекқордағы жазбаны сақтайды", "Уақыт белгілерін пайдаланады"]},{cat:"app",q:"DNS жүйесі нені анықтайды?",a:"Домендік атаулар мен IP адрестердің сәйкестігі",w:["Құрылғының IP адресін", "Деректерді беру маршруты", "Желідегі мәліметтер типі", "Қауіпсіздік хаттамалары"]},{cat:"app",q:"DNS сұрауының қандай түрі серверге келесі DNS серверінің мекенжайын қайтаруға мүмкіндік береді?",a:"Итеративті",w:["Рекурсивті", "Кері", "Жергілікті", "Ғаламдық"]},{cat:"app",q:"FTP-да мәтіндік емес файлдарды тасымалдау үшін не қолданылады?",a:"Бинарлық режим",w:["ASCII режимі", "Пассивті режим", "HTTP хаттамасы", "Деректерді шифрлау"]},{cat:"wlan",q:"WLAN термині нені білдіреді?",a:"Сымсыз локальды желі",w:["Ғаламдық желі", "Кабельдері бар жергілікті желі", "Дербес желі", "Қалалық желі"]},{cat:"wlan",q:"Wi-Fi 6 қандай IEEE стандартына сәйкес келеді?",a:"802.11ax",w:["802.11n", "802.11ac", "802.11g", "802.11b"]},{cat:"wlan",q:"Кіру нүктелерін (Acces Point) кіру контроллері орталықтан басқаратын архитектура қалай аталады?",a:"AC + Fit AP",w:["Fat AP", "Fit AP", "Cloud AP", "AC + Cloud AP"]},{cat:"wlan",q:"Сипаттамалардың қайсысы Fat AP архитектурасына жатады?",a:"Тәуелсіз жұмыс",w:["Орталықтандырылған басқару", "Бұлттық басқаруды пайдалану", "Контроллер арқылы басқару", "Толық автоматтандыру"]},{cat:"wlan",q:"Деректерді тасымалдау үшін WLAN желісінде қандай жиілік қолданылады?",a:"2,4 гГц және 5 гГц",w:["1 гГц", "3 гГц", "4,5 гГц", "6 гГц"]},{cat:"wlan",q:"WLAN желісіндегі BSSID термині нені білдіреді?",a:"Кіру нүктесінің (AP) MAC адресі",w:["Желінің бірегей сәйкестендіргіші", "Радиомодуль идентификаторы", "Қауіпсіздік түрі", "Құрылғының бірегей идентификаторы"]},{cat:"wlan",q:"Қандай протокол кіру нүктелері (AP) мен контроллер арасындағы байланысты басқарады?",a:"CAPWAP",w:["DHCP", "DNS", "ARP", "FTP"]},{cat:"ipv6",q:"IPv6 адрес ұзындығы қанша?",a:"128 бит",w:["32 бит", "64 бит", "256 бит", "512 бит"]},{cat:"ipv6",q:"IPv6 контекстінде SLAAC дегеніміз не?",a:"Мекенжайларды автоматты түрде конфигурациялау әдісі",w:["Маршруттау хаттамасы", "Жеке мекенжай түрі", "Трафикті басқару хаттамасы", "Мультикаст тобы"]},{cat:"ipv6",q:"Жаһандық IP адрестерді бөлуге қандай ұйым жауапты?",a:"IANA",w:["IEEE", "ARIN", "RIPE", "ICANN"]},{cat:"ipv6",q:"Қандай IPv6 өрісі пакеттік ауысулардың максималды санын анықтайды?",a:"Hop Limit",w:["Traffic Class", "Flow Label", "Payload Length", "Next Header"]},{cat:"ipv6",q:"IPv6 жүйесінде ARP протоколын қандай протокол ауыстырады?",a:"ICMPv6",w:["DHCPv6", "OSPFv3", "RIPng", "BGP"]},{cat:"ipv6",q:"IPv6 жүйесінде адрестердің қандай түрі жоқ?",a:"Кең таратымды адрес",w:["Көп адресті", "Жеке адрестер", "Еркін адрестер", "Локальды адрестер"]},{cat:"ipv6",q:"IPv6 адрестердің бірегейлігін тексеру үшін не қолданылады?",a:"DAD",w:["ARP", "NAT", "SLAAC", "DNS"]},{cat:"app",q:"Python-да Telnet-пен өзара әрекеттесу үшін қандай модуль қолданылады?",a:"telnetlib",w:["socket", "paramiko", "requests", "os"]},{cat:"topology",q:"Қандай топологияны енгізу ең үнемді болып табылады?",a:"Шина",w:["Сақина", "Жұлдыз", "Толық байланысқан", "Ішінара толық байланысқан"]},{cat:"vrp",q:"Huawei VRP жүйесінде маршрутизатордың атын қандай командамен өзгертуге болады?",a:"sysname <имя>",w:["change name", "set hostname", "device-name <имя>", "rename device"]},{cat:"vrp",q:"Құрылғының ағымдағы конфигурациясын қандай командамен көруге болады?",a:"display current-configuration",w:["show config", "display-config", "get configuration", "current config"]},{cat:"vrp",q:"Интерфейстің IP адресін конфигурациялауды болдырмау үшін қандай пәрмен қолданылады?",a:"undo ip address",w:["no ip address", "delete ip", "remove ip address", "clear ip"]},{cat:"vrp",q:"Ағымдағы интерфейс режимінен қандай команда арқылы шығуға болады?",a:"quit",w:["exit", "close", "return", "logout"]},{cat:"vrp",q:"Интерфейсте IP адресті конфигурациялау үшін қандай команда қолдануға болады?",a:"ip address <адрес>",w:["set ip <адрес>", "configure ip address <адрес>", "assign ip <адрес>", "static ip <адрес>"]},{cat:"vrp",q:"255.255.255.0 ішкі желі маскасы нені білдіреді?",a:"/24",w:["/8", "/16", "/32", "/20"]},{cat:"vrp",q:"ping командасы не үшін қолданылады?",a:"Құрылғылар арасындағы байланысты тексеру үшін",w:["Пакеттердің бағытын өзгерту үшін", "IP адрестерді жою үшін", "DNS серверін тағайындау үшін", "Құрылғыны қайта іске қосу үшін"]},{cat:"vrp",q:"Маршруттау кестесін қандай команда арқылы көрсетуге болады?",a:"display ip routing-table",w:["show routes", "list routes", "display routes", "show ip routes"]},{cat:"vrp",q:"Статикалық маршрутты конфигурациялау үшін қандай команда қолданылады?",a:"ip route-static",w:["route add", "set route", "add static-route", "configure route"]},{cat:"vrp",q:"Қандай команда маршрут таңдауда артықшылық береді?",a:"ip route-static ... preference",w:["set priority", "route preference", "static-route priority", "set preference"]},{cat:"vrp",q:"Құрылғының нұсқасын көру үшін қандай команда қолданылады?",a:"display version",w:["show version", "get version", "version info", "show system"]},{cat:"vrp",q:"Құрылғыны қайта іске қосу үшін қандай команда қолданылады?",a:"reboot",w:["reset device", "reload", "restart", "shutdown"]},{cat:"vrp",q:"Ағымдағы каталогтағы файлдардың тізімін қандай команда көрсетеді?",a:"dir",w:["ls", "show files", "list", "display directory"]},{cat:"vrp",q:"VRP аббревиатурасы нені білдіреді?",a:"Versatile Routing Platform",w:["Virtual Routing Protocol", "Virtual Resource Protocol", "Variable Routing Path", "Versatile Resource Platform"]},{cat:"vrp",q:"Консоль портына қосылу үшін интерфейстің қандай түрі қолданылады?",a:"Serial",w:["Ethernet", "USB", "Loopback", "Virtual Terminal"]},{cat:"vrp",q:"Конфигурацияны қолданушы файлына қалай сақтауға болады?",a:"save <имя_файла>",w:["store config <имя_файла>", "export <имя_файла>", "save configuration <имя_файла>", "backup config <имя_файла>"]},{cat:"vrp",q:"system-view командасы VRP-де не істейді?",a:"Жүйенің конфигурация режиміне өтеді",w:["Ағымдағы конфигурацияны шығарады", "Құрылғыны қайта іске қосады", "Әдепкі параметрлерді қалпына келтіреді", "Желіні тексеруді іске қосады"]},{cat:"vrp",q:"Telnet немесе SSH арқылы қашықтан қосылуды қандай интерфейс қолдайды?",a:"VTY",w:["Консольдық", "Ethernet", "Loopback", "Virtual LAN"]},{cat:"vrp",q:"Құрылғыда сақталған конфигурацияны жою үшін қандай команда пайдаланылады?",a:"reset saved-configuration",w:["delete config", "erase config", "clear memory", "undo configuration"]},{cat:"protocol",q:"TTL максималды мәні?",a:"255",w:["64", "128", "32", "100"]}];
+
+const CATS={topology:'🌐 Топология',osi:'📊 OSI',protocol:'📡 Хаттамалар',vrp:'⌨️ VRP',routing:'🗺️ Маршруттау',ospf:'🔄 OSPF',ethernet:'🔌 Ethernet',vlan:'🏷️ VLAN',stp:'🌲 STP',inter:'🔀 InterVLAN',trunk:'🔗 Eth-Trunk',acl:'🛡️ ACL',aaa:'🔐 ААА',nat:'🌍 NAT',app:'💻 DNS/DHCP',wlan:'📶 WLAN',ipv6:'🔷 IPv6'};
+const CAT_COLORS={topology:'#ffa657',osi:'#4f8ef7',protocol:'#a78bfa',vrp:'#22c55e',routing:'#d29922',ospf:'#ef4444',ethernet:'#79c0ff',vlan:'#ff7b72',stp:'#ffa657',inter:'#56d364',trunk:'#d2a8ff',acl:'#e3b341',aaa:'#ff9bce',nat:'#7ee787',app:'#79c0ff',wlan:'#d2a8ff',ipv6:'#ffa657'};
+const AVATARS=['🦊','🐯','🦁','🐼','🦅','🐉','🦋','🦄','🐺','🦈','🦊','🐸'];
+const LETTERS=['А','Ə','Б','В','Г'];
+
+// ── STORAGE (shared multiplayer state) ──
+const STORE_PREFIX = 'jaris_';
+
+async function storeSet(key, val, shared=true) {
+  try { await window.storage.set(STORE_PREFIX+key, JSON.stringify(val), shared); } catch(e){}
+}
+async function storeGet(key, shared=true) {
+  try {
+    const r = await window.storage.get(STORE_PREFIX+key, shared);
+    return r ? JSON.parse(r.value) : null;
+  } catch(e){ return null; }
+}
+async function storeDel(key, shared=true) {
+  try { await window.storage.delete(STORE_PREFIX+key, shared); } catch(e){}
+}
+
+// ── STATE ──
+let myName='', myId='', roomCode='', isHost=false;
+let gameQuestions=[], curQ=0, myScore=0, myCorrect=0, myStreak=0;
+let answered=false, timerInt=null, pollInt=null;
+let gameSettings={qcount:15,timer:20,topic:'all',scoring:'speed'};
+let myAnswerTime=0;
+
+function genId(){ return Math.random().toString(36).substr(2,8); }
+function genCode(){ return Math.random().toString(36).substr(2,6).toUpperCase(); }
+function shuffle(a){ return a.sort(()=>Math.random()-.5); }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function err(id,msg){ document.getElementById(id).textContent=msg; setTimeout(()=>document.getElementById(id).textContent='',3000); }
+
+// ── LOBBY ──
+function goLobby(){
+  clearInterval(pollInt); clearInterval(timerInt);
+  if(roomCode) cleanRoom();
+  show('lobbyScreen');
+}
+
+async function cleanRoom(){
+  // Remove self from players
+  const room = await storeGet('room_'+roomCode);
+  if(!room) return;
+  room.players = room.players.filter(p=>p.id!==myId);
+  if(room.players.length===0) await storeDel('room_'+roomCode);
+  else { if(isHost && room.players.length>0){ room.players[0].isHost=true; room.hostId=room.players[0].id; } await storeSet('room_'+roomCode, room); }
+}
+
+// ── CREATE ROOM ──
+async function createRoom(){
+  myName = document.getElementById('playerName').value.trim();
+  if(!myName){ err('lobbyError','Атыңды жаз!'); return; }
+  myId = genId();
+  roomCode = genCode();
+  isHost = true;
+
+  const room = {
+    code: roomCode,
+    hostId: myId,
+    status: 'waiting', // waiting | playing | finished
+    players: [{id:myId, name:myName, avatar:AVATARS[0], score:0, correct:0, answered:false, isHost:true}],
+    settings: null,
+    questions: null,
+    currentQ: 0,
+    startedAt: null,
+  };
+  await storeSet('room_'+roomCode, room);
+
+  document.getElementById('displayCode').textContent = roomCode;
+  renderHostPlayers([room.players[0]]);
+  document.getElementById('hostStartBtn').disabled = false;
+  show('hostSetupScreen');
+  startHostPoll();
+}
+
+// ── JOIN ROOM ──
+async function joinRoom(){
+  myName = document.getElementById('playerName').value.trim();
+  const code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if(!myName){ err('lobbyError','Атыңды жаз!'); return; }
+  if(code.length!==6){ err('lobbyError','6 таңбалы код керек!'); return; }
+
+  const room = await storeGet('room_'+code);
+  if(!room){ err('lobbyError','Бөлме табылмады!'); return; }
+  if(room.status==='playing'){ err('lobbyError','Жарыс басталып кетті!'); return; }
+  if(room.players.length>=6){ err('lobbyError','Бөлме толы (макс 6)!'); return; }
+
+  myId = genId();
+  roomCode = code;
+  isHost = false;
+  const avatar = AVATARS[room.players.length % AVATARS.length];
+  room.players.push({id:myId, name:myName, avatar, score:0, correct:0, answered:false, isHost:false});
+  await storeSet('room_'+roomCode, room);
+
+  document.getElementById('waitingCodeDisplay').textContent = roomCode;
+  show('waitingScreen');
+  startJoinerPoll();
+}
+
+// ── HOST POLL ──
+function startHostPoll(){
+  pollInt = setInterval(async ()=>{
+    const room = await storeGet('room_'+roomCode);
+    if(!room) return;
+    renderHostPlayers(room.players);
+    document.getElementById('hostStartBtn').disabled = room.players.length < 1;
+    if(room.status==='playing' && room.questions){
+      clearInterval(pollInt);
+      gameQuestions = room.questions;
+      gameSettings = room.settings;
+      startGame();
+    }
+  }, 1500);
+}
+
+// ── JOINER POLL ──
+function startJoinerPoll(){
+  pollInt = setInterval(async ()=>{
+    const room = await storeGet('room_'+roomCode);
+    if(!room){ goLobby(); return; }
+    renderWaitingPlayers(room.players);
+    if(room.status==='playing' && room.questions){
+      clearInterval(pollInt);
+      gameQuestions = room.questions;
+      gameSettings = room.settings;
+      startGame();
+    }
+  }, 1500);
+}
+
+// ── HOST START ──
+async function hostStart(){
+  const qcount = parseInt(document.getElementById('hostQCount').value);
+  const timer = parseInt(document.getElementById('hostTimer').value);
+  const topic = document.getElementById('hostTopic').value;
+  const scoring = document.getElementById('hostScoring').value;
+
+  let pool = topic==='all' ? ALLDATA : ALLDATA.filter(d=>d.cat===topic);
+  const questions = shuffle([...pool]).slice(0,qcount).map(q=>{
+    const opts = shuffle([q.a,...q.w]);
+    return {cat:q.cat, q:q.q, opts, correct:q.a};
+  });
+
+  const room = await storeGet('room_'+roomCode);
+  room.status = 'playing';
+  room.questions = questions;
+  room.settings = {qcount,timer,topic,scoring};
+  room.currentQ = 0;
+  await storeSet('room_'+roomCode, room);
+
+  gameQuestions = questions;
+  gameSettings = {qcount,timer,topic,scoring};
+  clearInterval(pollInt);
+  startGame();
+}
+
+// ── GAME ──
+function startGame(){
+  curQ=0; myScore=0; myCorrect=0; myStreak=0; answered=false;
+  show('quizScreen');
+  renderQ();
+}
+
+async function renderQ(){
+  if(curQ>=gameQuestions.length){ endGame(); return; }
+  answered=false;
+  const d=gameQuestions[curQ];
+  const total=gameQuestions.length;
+  const color=CAT_COLORS[d.cat]||'#4f8ef7';
+
+  document.getElementById('qhCnt').textContent=`${curQ+1}/${total}`;
+  document.getElementById('qhCat').textContent=CATS[d.cat]||d.cat;
+  document.getElementById('qhCat').style.color=color;
+  document.getElementById('progFill').style.width=((curQ/total)*100)+'%';
+  document.getElementById('progFill').style.background=`linear-gradient(90deg,${color},#a78bfa)`;
+  document.getElementById('qNum').textContent=`Сұрақ #${curQ+1}`;
+  document.getElementById('qText').textContent=d.q;
+
+  // Reset answer status
+  const as=document.getElementById('answerStatus');
+  as.className='answer-status'; as.textContent='';
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('ptsPopup').classList.remove('show');
+
+  // Reset opponent bubbles
+  await updateOpponentBubbles(false);
+
+  // Render options
+  const optsEl=document.getElementById('optsEl');
+  optsEl.innerHTML='';
+  d.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="oletter">${LETTERS[i]}</span><span class="otext">${opt}</span>`;
+    btn.onclick=()=>pickAnswer(btn,opt,d.correct);
+    optsEl.appendChild(btn);
+  });
+
+  // Mark my answer as unanswered
+  await markMyAnswer(false, null);
+  updateScoreBar();
+
+  // Timer
+  clearInterval(timerInt);
+  let sec=gameSettings.timer;
+  const tel=document.getElementById('qhTimer');
+  tel.className='qh-timer'; tel.textContent=sec;
+  myAnswerTime=Date.now();
+  timerInt=setInterval(async()=>{
+    sec--; tel.textContent=sec;
+    if(sec<=5) tel.className='qh-timer danger';
+    else if(sec<=10) tel.className='qh-timer warn';
+    if(sec<=0){ clearInterval(timerInt); if(!answered) timeoutQ(d.correct); }
+    // Poll opponents
+    await updateOpponentBubbles(answered);
+  },1000);
+}
+
+async function pickAnswer(btn, chosen, correct){
+  if(answered) return;
+  answered=true; clearInterval(timerInt);
+  const elapsed=(Date.now()-myAnswerTime)/1000;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const as=document.getElementById('answerStatus');
+
+  let pts=0;
+  if(chosen===correct){
+    btn.classList.add('correct'); btn.querySelector('.oletter').textContent='✓';
+    myCorrect++; myStreak++;
+    if(gameSettings.scoring==='speed'){
+      pts=Math.max(100, Math.round(1000*(1-elapsed/gameSettings.timer)));
+      if(myStreak>=3) pts=Math.round(pts*1.5); // streak bonus
+    } else { pts=100; }
+    myScore+=pts;
+    as.textContent=`✅ Дұрыс! +${pts} ұпай`+(myStreak>=3?` 🔥×${myStreak}`:'');
+    as.className='answer-status ok show';
+    showPtsPopup(pts);
+  } else {
+    btn.classList.add('wrong'); btn.querySelector('.oletter').textContent='✗';
+    myStreak=0;
+    document.querySelectorAll('.opt').forEach(b=>{
+      if(b.querySelector('.otext').textContent===correct) b.classList.add('reveal');
+    });
+    as.textContent=`❌ Қате! Дұрыс: ${correct}`;
+    as.className='answer-status bad show';
+  }
+  await markMyAnswer(true, pts);
+  updateScoreBar();
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent = curQ<gameQuestions.length-1 ? 'Келесі →' : '✅ Нәтиже';
+}
+
+async function timeoutQ(correct){
+  answered=true; myStreak=0;
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    if(b.querySelector('.otext')?.textContent===correct) b.classList.add('reveal');
+  });
+  const as=document.getElementById('answerStatus');
+  as.textContent='⏱ Уақыт өтті!'; as.className='answer-status timeout show';
+  await markMyAnswer(true, 0);
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent = curQ<gameQuestions.length-1 ? 'Келесі →' : '✅ Нәтиже';
+}
+
+async function nextQ(){ curQ++; await renderQ(); }
+
+function showPtsPopup(pts){
+  const p=document.getElementById('ptsPopup');
+  document.getElementById('ptsNum').textContent='+'+pts;
+  p.classList.add('show');
+  setTimeout(()=>p.classList.remove('show'),1200);
+}
+
+// ── SHARED STATE ──
+async function markMyAnswer(done, pts){
+  const room=await storeGet('room_'+roomCode);
+  if(!room) return;
+  const me=room.players.find(p=>p.id===myId);
+  if(!me) return;
+  me.answered=done;
+  me.score=myScore;
+  me.correct=myCorrect;
+  me.currentQ=curQ;
+  await storeSet('room_'+roomCode, room);
+}
+
+async function updateOpponentBubbles(myDone){
+  const room=await storeGet('room_'+roomCode);
+  if(!room) return;
+  const bar=document.getElementById('opponentsBar');
+  const opponents=room.players.filter(p=>p.id!==myId);
+  if(opponents.length===0){bar.innerHTML='';return;}
+  bar.innerHTML=opponents.map(p=>`
+    <div class="opp-bubble ${p.answered&&p.currentQ===curQ?'answered':''}">
+      <span class="ob-dot"></span>${p.name}
+      ${p.answered&&p.currentQ===curQ?'✓':'…'}
+    </div>`).join('');
+}
+
+function updateScoreBar(){
+  // Local scoreboard (we only know our own score live; others updated from storage)
+  const bar=document.getElementById('scoreBar');
+  bar.innerHTML=`<div class="sb-item me"><div class="sb-name">👤 ${myName}</div><div class="sb-score">${myScore}</div>${myStreak>=3?`<div class="sb-streak">🔥 ×${myStreak}</div>`:''}</div>`;
+  // We'll refresh others async
+  refreshScoreBar();
+}
+
+async function refreshScoreBar(){
+  const room=await storeGet('room_'+roomCode);
+  if(!room) return;
+  const bar=document.getElementById('scoreBar');
+  const sorted=[...room.players].sort((a,b)=>b.score-a.score);
+  bar.innerHTML=sorted.map((p,i)=>`
+    <div class="sb-item ${p.id===myId?'me':''} ${i===0?'leading':''}">
+      <div class="sb-name">${p.avatar||'👤'} ${p.name}</div>
+      <div class="sb-score">${p.score}</div>
+    </div>`).join('');
+}
+
+// ── END GAME ──
+async function endGame(){
+  clearInterval(timerInt); clearInterval(pollInt);
+  // Update final score
+  await markMyAnswer(true, 0);
+  // Wait a bit for others
+  await new Promise(r=>setTimeout(r,1500));
+  const room=await storeGet('room_'+roomCode);
+  const players=room ? [...room.players].sort((a,b)=>b.score-a.score) : [{id:myId,name:myName,score:myScore,correct:myCorrect,avatar:AVATARS[0]}];
+
+  show('finalScreen');
+  const winner=players[0];
+  const amIWinner=winner.id===myId;
+
+  document.getElementById('finalTrophy').textContent=amIWinner?'🏆':'😤';
+  document.getElementById('finalTitle').textContent=amIWinner?'Жеңіске жеттің! 🎉':'Жақсы тырыстың!';
+  document.getElementById('finalSub').textContent=`${gameQuestions.length} сұрақ · ${myCorrect} дұрыс · ${myScore} ұпай`;
+
+  // Podium
+  const podium=document.getElementById('podium');
+  const podOrder=[players[1],players[0],players[2]].filter(Boolean);
+  const podClasses=['pod-2','pod-1','pod-3'];
+  const podNums=['🥈','🥇','🥉'];
+  podium.innerHTML=podOrder.map((p,i)=>`
+    <div class="pod-item">
+      <div class="pod-name">${p?.avatar||'👤'} ${p?.name||''}</div>
+      <div class="pod-score">${p?.score||0} ұп.</div>
+      <div class="pod-block ${podClasses[i]}">${podNums[i]}</div>
+    </div>`).join('');
+
+  // Full list
+  const list=document.getElementById('finalList');
+  list.innerHTML=players.map((p,i)=>`
+    <div class="final-row ${i===0?'winner':''} ${p.id===myId?'me-row':''}">
+      <span class="fr-rank">${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+''}</span>
+      <span class="fr-avatar">${p.avatar||'👤'}</span>
+      <span class="fr-name">${p.name}${p.id===myId?' (сен)':''}</span>
+      <div style="text-align:right"><div class="fr-score">${p.score} ұп.</div><div class="fr-correct">${p.correct||0} дұрыс</div></div>
+    </div>`).join('');
+}
+
+async function playAgain(){
+  if(isHost){ show('hostSetupScreen'); startHostPoll(); }
+  else { show('waitingScreen'); startJoinerPoll(); }
+}
+
+// ── HELPERS ──
+function renderHostPlayers(players){
+  const el=document.getElementById('hostPlayersList');
+  el.innerHTML=`<div style="font-size:.68rem;font-family:Space Mono,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Ойыншылар (${players.length})</div>`
+    +players.map((p,i)=>`<div class="player-row ${p.isHost?'host-row':''}">
+      <div class="player-avatar" style="background:${['#ffa657','#4f8ef7','#22c55e','#ef4444','#a78bfa','#f59e0b'][i%6]}22">${AVATARS[i%12]}</div>
+      <span class="player-name">${p.name}</span>
+      <span class="player-badge ${p.isHost?'badge-host':'badge-ready'}">${p.isHost?'Хост':'Қосылды'}</span>
+    </div>`).join('');
+}
+function renderWaitingPlayers(players){
+  const el=document.getElementById('waitingPlayersList');
+  el.innerHTML=`<div style="font-size:.68rem;font-family:Space Mono,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Ойыншылар (${players.length})</div>`
+    +players.map((p,i)=>`<div class="player-row ${p.isHost?'host-row':''}">
+      <div class="player-avatar" style="background:${['#ffa657','#4f8ef7','#22c55e','#ef4444','#a78bfa','#f59e0b'][i%6]}22">${AVATARS[i%12]}</div>
+      <span class="player-name">${p.name}</span>
+      <span class="player-badge ${p.isHost?'badge-host':'badge-waiting'}">${p.isHost?'Хост':'Күтуде'}</span>
+    </div>`).join('');
+}
+function copyCode(){
+  navigator.clipboard.writeText(roomCode).catch(()=>{});
+  const el=document.getElementById('displayCode');
+  el.textContent='КӨШІРІЛДІ!';
+  setTimeout(()=>el.textContent=roomCode,1500);
+}
+</script>
+</body>
+</html>
